@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Metody sortowania danych • Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172d35;background:#f2f5f2;font:17px/1.55 system-ui,sans-serif}main{max-width:825px;margin:auto;padding:28px 16px 70px}header{background:#123d40;color:white;padding:clamp(22px,5vw,45px);border-radius:18px}header small{color:#acdfc5;letter-spacing:.08em}h1{font-size:clamp(32px,6vw,52px);line-height:1.04;margin:14px 0}h2{font-size:1.35rem;margin:0 0 12px}section,fieldset,details.scale{background:white;border:1px solid #c9d6d1;border-radius:12px;padding:20px;margin:18px 0}fieldset{min-width:0}legend{float:left;width:100%;font-weight:650;margin-bottom:12px}fieldset label{clear:both;display:flex;align-items:baseline;gap:12px;padding:10px;border:1px solid #d6dfdb;border-radius:8px;margin:5px 0;cursor:pointer}label:has(input:checked){border-color:#147269;background:#e5f4ed}input{accent-color:#176e64}input[type=text]{display:block;width:100%;padding:11px;border:1px solid #899e96;border-radius:7px;font:inherit}.identity{display:grid;grid-template-columns:2fr 1fr;gap:16px}button{background:#146458;color:white;border:0;border-radius:8px;padding:13px 20px;font:600 16px system-ui;cursor:pointer}button:disabled{opacity:.55;cursor:default}summary{cursor:pointer;font-weight:600}progress{width:100%;accent-color:#146458}li{margin:12px 0}#score{font-size:1.45rem;font-weight:bold}#review li{border-top:1px solid #d3ded7;padding-top:12px}#review li span{display:block}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #bc6911;outline-offset:3px}@media(max-width:520px){.identity{grid-template-columns:1fr}}
+</style><main><header><small>INFORMATYKA · SZKOŁA ŚREDNIA</small><h1>Metody sortowania danych</h1><p>20 pytań · jedna odpowiedź w każdym pytaniu · 1 punkt za poprawną odpowiedź</p></header>
+<details class="scale"><summary>Skala ocen</summary><p id="thresholds"></p></details>
+<form id="quiz"><section><h2>Dane ucznia</h2><div class="identity"><label>Imię i nazwisko<input type="text" id="student" required pattern=".*\S.*" maxlength="120" autocomplete="name"></label><label>Klasa<input type="text" id="group" required pattern=".*\S.*" maxlength="32"></label></div></section>
+<p>Możesz zmieniać odpowiedzi do chwili zakończenia testu. Po zatwierdzeniu zobaczysz ocenę i klucz z wyjaśnieniami.</p><div id="items"></div><section><label for="progress" id="count">Udzielone odpowiedzi: 0 z 20</label><progress id="progress" max="20" value="0"></progress><button id="finish">Zakończ test i pokaż wynik</button></section></form>
+<section id="result" hidden><h2 id="heading" tabindex="-1">Twój wynik</h2><p id="score"></p><p>Przycisk „Activate Form” przesyła imię i nazwisko, klasę, punkty, procent i ocenę przez FormSubmit na adres rafal.edu@outlook.com.</p><button id="send" type="button">Activate Form</button><p id="status" role="status"></p><details><summary>Klucz i Twoje odpowiedzi (20)</summary><ol id="review"></ol></details></section><noscript>Włącz JavaScript, aby rozwiązać test.</noscript></main>
+<script>
+"use strict";
+const questions = [
+ [
+  "Sklep wyświetla produkty od najtańszego. Co jest kluczem sortowania?",
+  "Cena produktu|Nazwa produktu|Numer wiersza|Kierunek rosnący",
+  0,
+  "Klucz wskazuje cechę, według której porównujemy produkty."
+ ],
+ [
+  "Który wynik otrzymasz po uporządkowaniu liczb 4, −2, 4, 0 niemalejąco?",
+  "−2, 0, 4|−2, 0, 4, 4|4, 4, 0, −2|0, −2, 4, 4",
+  1,
+  "Sortowanie zachowuje oba wystąpienia liczby 4."
+ ],
+ [
+  "W rankingu najpierw liczy się większa liczba punktów, a przy remisie krótszy czas. Kto zajmie pierwsze miejsce?",
+  "Ola (8 pkt, 40 s)|Igor (9 pkt, 70 s)|Ewa (9 pkt, 55 s)|Adam (8 pkt, 35 s)",
+  2,
+  "Najwięcej punktów zdobyli Ewa i Igor. Ewa uzyskała krótszy czas."
+ ],
+ [
+  "Kiedy można szukać liczby metodą binarną, za każdym razem pomijając połowę pozostałej listy?",
+  "Gdy liczba elementów jest parzysta|Gdy każda liczba jest dodatnia|Gdy wszystkie liczby są różne|Gdy lista jest uporządkowana według wartości i znamy kierunek",
+  3,
+  "Porównanie ze środkową wartością pozwala ustalić, którą część uporządkowanej listy przeszukać."
+ ],
+ [
+  "Którą parę zamienisz podczas sortowania bąbelkowego od najmniejszej wartości, jeśli czytasz pary od lewej?",
+  "4 i 6|6 i 4|4 i 4|4 i 9",
+  1,
+  "Zamieniamy sąsiadów, gdy lewy element jest większy od prawego."
+ ],
+ [
+  "Lista to 6, 4, 9, 1, 5. Jaki będzie wynik jednego pełnego przejścia bąbelkowego od lewej do prawej przy sortowaniu rosnącym?",
+  "4, 6, 1, 5, 9|1, 4, 5, 6, 9|4, 6, 9, 1, 5|4, 1, 5, 6, 9",
+  0,
+  "Najpierw 6 zamienia się z 4. Następnie 9 mija kolejno 1 i 5."
+ ],
+ [
+  "Algorytm bąbelkowy sprawdził wszystkie sąsiednie pary i nie wykonał żadnej zamiany. Co można zrobić?",
+  "Zamienić pierwszą i ostatnią liczbę|Rozpocząć od końca|Usunąć powtarzające się liczby|Zakończyć sortowanie",
+  3,
+  "Skoro żadna sąsiednia para nie wymaga zamiany, lista jest uporządkowana."
+ ],
+ [
+  "Ile porównań sąsiadów wykonasz w pierwszym pełnym przejściu bąbelkowym przez listę pięciu liczb?",
+  "3|5|4|10",
+  2,
+  "Porównujesz pozycje 1–2, 2–3, 3–4 i 4–5."
+ ],
+ [
+  "Sortujesz przez wybieranie od najmniejszej wartości. Co wyszukujesz w każdym kroku?",
+  "Minimum w nieuporządkowanej części|Minimum w uporządkowanej części|Środkowy element całej listy|Pierwszą parę jednakowych liczb",
+  0,
+  "Wybrane minimum trafia na pierwszą wolną pozycję uporządkowanej części."
+ ],
+ [
+  "W metodzie przez wybieranie zamieniasz minimum z pierwszym elementem. Jak po tej operacji wygląda lista 8, 3, 6, 1?",
+  "1, 3, 6, 8|3, 6, 1, 8|1, 8, 3, 6|3, 8, 6, 1",
+  0,
+  "Minimum to 1. Zamienia się miejscem z 8, a środkowe elementy zostają na swoich pozycjach."
+ ],
+ [
+  "Masz już uporządkowane 2, 5, 6. Wstawiasz 4 metodą przez wstawianie. Które liczby przesuniesz w prawo?",
+  "Tylko 2|Tylko 6|2 i 5|5 i 6",
+  3,
+  "Przesuwasz liczby większe od 4, aby zrobić miejsce pomiędzy 2 a 5."
+ ],
+ [
+  "Lista ocen jest już uporządkowana. Na jej końcu dopisano jedną ocenę. Która metoda wykorzysta gotowy początek, wsuwając nową ocenę na właściwe miejsce?",
+  "Przez kopcowanie|Przez wstawianie|Przez scalanie|Przez wybieranie",
+  1,
+  "We wstawianiu uporządkowany początek powiększa się o jeden element."
+ ],
+ [
+  "W sortowaniu szybkim element dzielący (pivot) wynosi 6. Która grupa zawiera wszystkie liczby mniejsze od niego z listy 6, 3, 8, 2, 7, 1?",
+  "3, 8, 2|8, 7|3, 2, 1|6, 3, 2, 1",
+  2,
+  "Do tej grupy należą dokładnie wartości mniejsze od 6."
+ ],
+ [
+  "Co może spowolnić sortowanie szybkie do czasu rzędu n²?",
+  "Kolejne podziały na dwie równe części|Jednorazowa zamiana dwóch liczb|Parzysta liczba elementów|Wielokrotny wybór najmniejszej wartości jako pivota przy różnych kluczach",
+  3,
+  "Po takim podziale jedna część jest pusta, a druga krótsza tylko o jeden element."
+ ],
+ [
+  "Scalasz rosnąco dwie listy: [2, 7] i [3, 5]. Który element wpiszesz zaraz po 2?",
+  "7|3|5|2",
+  1,
+  "Po pobraniu 2 porównujesz pierwsze pozostałe wartości, czyli 7 i 3."
+ ],
+ [
+  "Jak działa sortowanie przez scalanie?",
+  "Dzieli listę na połowy, a następnie łączy uporządkowane części|Wybiera minimum i zamienia je z pierwszą liczbą|Porównuje wyłącznie sąsiadów w kolejnych przejściach|Przenosi maksimum z kopca na koniec",
+  0,
+  "Pojedynczy element jest już uporządkowany. Scalanie buduje z takich części coraz dłuższe listy."
+ ],
+ [
+  "W kopcu maksymalnym znajdują się liczby 3, 8, 2 i 5. Którą wartość przeniesiemy ze szczytu na koniec tablicy w pierwszym kroku sortowania?",
+  "2|5|3|8",
+  3,
+  "Na szczycie kopca maksymalnego znajduje się największa wartość."
+ ],
+ [
+  "Ala jest na liście przed Olą. Obie mają po 12 punktów. Co zapewnia stabilne sortowanie według punktów?",
+  "Obie zajmą dwa pierwsze miejsca|Ola znajdzie się przed Alą|Ala pozostanie przed Olą|Oba wpisy połączą się w jeden",
+  2,
+  "Przy równym kluczu stabilna metoda zachowuje wcześniejszą kolejność wpisów."
+ ],
+ [
+  "Przyjmij, że liczba operacji wynosi n². Ile razy wzrośnie po podwojeniu liczby elementów?",
+  "2 razy|4 razy|8 razy|Pozostanie taka sama",
+  1,
+  "Po podstawieniu 2n otrzymujemy (2n)² = 4n²."
+ ],
+ [
+  "Która metoda dla tablicy w swojej typowej wersji jest stabilna i ma czas O(n log n) także w najgorszym przypadku?",
+  "Bąbelkowa|Przez wybieranie|Przez scalanie|Szybka",
+  2,
+  "Sortowanie przez scalanie ma obie te własności, gdy przy remisie pobieramy najpierw element z lewej części."
+ ]
+];
+const levels = [[20,"5"],[18,"5-"],[17,"4+"],[15,"4"],[14,"4-"],[13,"3+"],[11,"3"],[10,"3-"],[9,"2+"],[7,"2"],[6,"2-"],[0,"1"]];
+const get = id => document.getElementById(id);
+function element(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+get("thresholds").textContent = levels.map(([low,grade],index) => {
+  const high = index ? levels[index-1][0]-1 : 20;
+  return (low === high ? low : low+"–"+high)+" pkt → "+grade;
+}).join("  •  ");
+questions.forEach(([prompt, choices],i) => {
+  const field = document.createElement("fieldset");
+  field.append(element("legend",(i+1)+". "+prompt));
+  choices.split("|").forEach((choice,j) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type="radio";
+    input.name="q"+i;
+    input.value=String(j);
+    input.required=true;
+    label.append(input,element("span","ABCD"[j]+". "+choice));
+    field.append(label);
+  });
+  get("items").append(field);
+});
+const quiz = get("quiz");
+let report = null;
+quiz.addEventListener("change", () => {
+  const answered = quiz.querySelectorAll("input:checked").length;
+  get("count").textContent="Udzielone odpowiedzi: "+answered+" z 20";
+  get("progress").value=answered;
+});
+quiz.addEventListener("submit",event => {
+  event.preventDefault();
+  if(report || !quiz.reportValidity()) return;
+  const answers = new FormData(quiz);
+  let points = 0;
+  questions.forEach(([prompt,choices,key,reason],i) => {
+    const selected = Number(answers.get("q"+i));
+    const options = choices.split("|");
+    const correct = selected === key;
+    if(correct) points++;
+    const item = element("li","");
+    item.append(element("strong",prompt),element("span",(correct?"Poprawnie":"Błędnie")+" · Twoja odpowiedź: "+"ABCD"[selected]+". "+options[selected]));
+    if(!correct) item.append(element("span","Poprawna odpowiedź: "+"ABCD"[key]+". "+options[key]));
+    item.append(element("span",reason));
+    get("review").append(item);
+  });
+  const grade = levels.find(([minimum]) => points >= minimum)[1];
+  report={"Imię i nazwisko":get("student").value.trim(),"Klasa":get("group").value.trim(),"Punkty":points+" / 20","Procent":(points*5)+"%","Ocena":grade};
+  get("score").textContent=report.Punkty+" pkt · "+report.Procent+" · ocena "+grade;
+  quiz.hidden=true;
+  get("result").hidden=false;
+  get("heading").focus();
+});
+get("send").addEventListener("click", async () => {
+  if(!report || get("send").disabled) return;
+  get("send").disabled=true;
+  get("status").textContent="Trwa wysyłanie wyniku…";
+  try {
+    const response=await fetch("https://formsubmit.co/ajax/rafal.edu@outlook.com",{
+      method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({...report,_subject:"Test – metody sortowania danych",_template:"table"}),
+      signal:AbortSignal.timeout(25000)
+    });
+    const data=await response.json();
+    if(!response.ok || String(data.success)!=="true") throw Error();
+    get("status").textContent="FormSubmit przyjął zgłoszenie.";
+  } catch {
+    get("status").textContent="Brak potwierdzenia z FormSubmit. Sprawdź połączenie. Możesz ponowić wysyłkę tym samym przyciskiem.";
+    get("send").disabled=false;
+  }
+});
+</script></html>
