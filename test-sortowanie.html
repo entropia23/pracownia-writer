@@ -187,22 +187,24 @@ quiz.addEventListener("submit",event => {
   get("result").hidden=false;
   get("heading").focus();
 });
-get("send").addEventListener("click", async () => {
-  if(!report || get("send").disabled) return;
-  get("send").disabled=true;
-  get("status").textContent="Trwa wysyłanie wyniku…";
-  try {
-    const response=await fetch("https://formsubmit.co/ajax/rafal.edu@outlook.com",{
-      method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({...report,_subject:"Test – metody sortowania danych",_template:"table"}),
-      signal:AbortSignal.timeout(25000)
-    });
-    const data=await response.json();
-    if(!response.ok || String(data.success)!=="true") throw Error();
-    get("status").textContent="FormSubmit przyjął zgłoszenie.";
-  } catch {
-    get("status").textContent="Brak potwierdzenia z FormSubmit. Sprawdź połączenie. Możesz ponowić wysyłkę tym samym przyciskiem.";
-    get("send").disabled=false;
+get("send").addEventListener("click", () => {
+  if(!report) return;
+  const form=document.createElement("form");
+  form.method="post";
+  form.action="https://formsubmit.co/rafal.edu@outlook.com";
+  form.target="_blank";
+  form.rel="noopener";
+  const fields={...report,_subject:"Test – metody sortowania danych",_template:"table"};
+  for(const [name,value] of Object.entries(fields)) {
+    const field=document.createElement("input");
+    field.type="hidden";
+    field.name=name;
+    field.value=value;
+    form.append(field);
   }
+  document.body.append(form);
+  form.submit();
+  form.remove();
+  get("status").textContent="Sprawdź komunikat FormSubmit w nowej karcie. Twój wynik i klucz są dostępne tutaj.";
 });
 </script></html>
